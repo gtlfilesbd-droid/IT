@@ -81,6 +81,26 @@
             font-size: 1.1em;
             opacity: 0.9;
         }
+
+        .download-btn {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 12px 24px;
+            background: white;
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1em;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+            color: #1a252f;
+        }
         
         .content {
             padding: 40px;
@@ -309,6 +329,10 @@
             .navigation {
                 display: none;
             }
+
+            .download-btn {
+                display: none;
+            }
         }
     </style>
 </head>
@@ -323,6 +347,7 @@
             <h1>📚 Asset Division Methodology</h1>
             <p>Complete Documentation of Fair Distribution Process</p>
             <p style="font-size: 0.9em; margin-top: 10px;">Genesis Technologies Ltd</p>
+            <a class="download-btn" href="Group%20A%20B%20C%20Distribution%20Report.xlsx" download="Group A B C Distribution Report.xlsx">Download Group A B C Distribution Report</a>
         </div>
         
         <div class="content">
@@ -428,7 +453,7 @@
                 <h3>2.2 Desktop PCs & Servers (Market Price Based)</h3>
                 <div class="formula-box">
                     <strong>Market Prices (Examples):</strong>
-                    <code>• HP ProLiant DL380 Gen10 Plus Server: ৳650,000 → Current Value: ৳455,000</code>
+                    <code>• HP Server + 42U Rack (ProLiant DL380 Gen10 Plus): ৳650,000 → Current Value: ৳455,000</code>
                     <code>• i9 Gen 13 Desktop (16GB, 4GB GPU): ৳280,000 → Current Value: ৳196,000</code>
                     <code>• i5 Gen 10 Desktop: ৳85,000 → Current Value: ৳59,500</code>
                     <code>• i3 Gen 4 Desktop: ৳35,000 → Current Value: ৳24,500</code>
@@ -707,7 +732,7 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td>HP ProLiant DL380 Gen10 Plus Server</td>
+                            <td>HP Server + 42U Rack (ProLiant DL380 Gen10 Plus)</td>
                             <td>1</td>
                             <td>৳455,000</td>
                             <td>৳455,000</td>

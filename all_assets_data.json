@@ -5,7 +5,7 @@
         {
           "AssetType": "PC",
           "Serial": 1,
-          "Name": "HP Server",
+          "Name": "HP Server + 42U Rack",
           "Model": "ProLiant DL380 Gen10 Plus",
           "RAM": 32,
           "Processor": "Intel(R) Xeon(R) Silver 4310 CPU @ 2.10GHz 2.10 GHz",
