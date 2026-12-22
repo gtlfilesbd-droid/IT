@@ -51,9 +51,10 @@ def main():
             'Total Value (BDT)': round(val, 2),
             'Variance %': round(var, 2),
         })
+    total_assets = sum(data['groups'][g]['count'] for g in ['A', 'B', 'C'])
     summary_rows.append({
         'Group': 'TOTAL',
-        'Total Assets': 91,
+        'Total Assets': total_assets,
         'Total Value (BDT)': round(total_value, 2),
         'Variance %': '-',
     })

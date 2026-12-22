@@ -297,6 +297,13 @@ def calculate_asset_value(asset):
     # Get market price
     market_price = get_market_price(asset)
     
+    # Special case: HP Server ProLiant DL380 Gen10 Plus gets 40% reduction (60% of market price)
+    if asset.get('AssetType') == 'PC':
+        model = asset.get('Model', '').lower()
+        if 'proliant' in model and 'dl380' in model:
+            final_value = market_price * 0.60  # 40% reduction = 60% value
+            return round(final_value, 2)
+    
     # Special case: PC serials 11, 13, 14, 15 get 90% reduction (10% of market price)
     if asset.get('AssetType') == 'PC':
         serial = asset.get('Serial')
@@ -598,10 +605,28 @@ def divide_into_groups(assets):
         else:
             remark_category = 'Excellent'  # Default
         
-        # Special case: PC serials 11, 13, 14, 15 get 90% reduction
-        if asset.get('AssetType') == 'PC' and asset.get('Serial') in [11, 13, 14, 15]:
-            asset['DepreciationRate'] = '90%'
-            asset['RemarkCategory'] = 'Special'
+        # Special case: HP Server ProLiant DL380 Gen10 Plus gets 40% reduction
+        hp_server_special = False
+        if asset.get('AssetType') == 'PC':
+            model = asset.get('Model', '').lower()
+            if 'proliant' in model and 'dl380' in model:
+                asset['DepreciationRate'] = '40%'
+                asset['RemarkCategory'] = 'Special (40% reduction)'
+                hp_server_special = True
+            # Special case: PC serials 11, 13, 14, 15 get 90% reduction
+            elif asset.get('Serial') in [11, 13, 14, 15]:
+                asset['DepreciationRate'] = '90%'
+                asset['RemarkCategory'] = 'Special'
+            else:
+                # Normal PC depreciation based on remarks
+                if 'excellent' in remarks:
+                    asset['DepreciationRate'] = '30%'
+                elif 'good' in remarks:
+                    asset['DepreciationRate'] = '40%'
+                elif 'moderate' in remarks or 'fair' in remarks:
+                    asset['DepreciationRate'] = '50%'
+                else:
+                    asset['DepreciationRate'] = '30%'
         elif is_reconditioned_laptop:
             if 'excellent' in remarks:
                 asset['DepreciationRate'] = '60%'
@@ -613,6 +638,7 @@ def divide_into_groups(assets):
                 asset['DepreciationRate'] = '70%'
                 remark_category = 'Good'  # Default for reconditioned
         else:
+            # All other assets (new laptops, monitors, printers, servers)
             if 'excellent' in remarks:
                 asset['DepreciationRate'] = '30%'
             elif 'good' in remarks:
@@ -622,8 +648,9 @@ def divide_into_groups(assets):
             else:
                 asset['DepreciationRate'] = '30%'
         
-        # Store remark category for display
-        asset['RemarkCategory'] = remark_category
+        # Store remark category for display (unless already set by special cases)
+        if 'RemarkCategory' not in asset or not hp_server_special:
+            asset['RemarkCategory'] = remark_category
     
     # Sort all assets by value (descending) for standard greedy algorithm
     sorted_assets = sorted(assets, key=lambda x: x['CurrentValue'], reverse=True)
@@ -645,6 +672,19 @@ def divide_into_groups(assets):
         
         # Add allocation remark
         asset['AllocationRemark'] = f"Assigned to balance total value (Group {min_group}: BDT {group_values[min_group]:,.0f})"
+    
+    # Swap Group A and Group C (Group C assets → Group A, Group A assets → Group C)
+    groups['A'], groups['C'] = groups['C'], groups['A']
+    group_values['A'], group_values['C'] = group_values['C'], group_values['A']
+    group_counts['A'], group_counts['C'] = group_counts['C'], group_counts['A']
+    
+    # Update allocation remarks for swapped assets
+    for asset in groups['A']:
+        if 'AllocationRemark' in asset:
+            asset['AllocationRemark'] = asset['AllocationRemark'].replace('Group C:', 'Group A:').replace('Group A:', 'Group A:')
+    for asset in groups['C']:
+        if 'AllocationRemark' in asset:
+            asset['AllocationRemark'] = asset['AllocationRemark'].replace('Group A:', 'Group C:').replace('Group C:', 'Group C:')
     
     return groups, group_values, group_counts
 
